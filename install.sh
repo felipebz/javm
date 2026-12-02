@@ -57,8 +57,17 @@ download_nightly() {
     exit 1
   fi
 
-  echo "Downloading latest nightly artifact..."
-  if ! gh run download \
+  local run_id run_filter
+  run_filter="[.workflow_runs[] | select(.head_branch == \"main\" and .head_repository.full_name == \"$REPO\" and (.event == \"push\" or .event == \"schedule\" or .event == \"workflow_dispatch\") and .conclusion == \"success\")] | .[0].id // empty"
+  if ! run_id="$(gh api "repos/$REPO/actions/workflows/build.yml/runs?branch=main&status=success&per_page=30" \
+        --jq "$run_filter")" || [[ -z "$run_id" ]]; then
+    echo "No successful Build run on main found for nightly install." >&2
+    exit 1
+  fi
+  echo "Using Build run $run_id from main."
+
+  echo "Downloading nightly artifact..."
+  if ! gh run download "$run_id" \
         --repo "$REPO" \
         --name "javm-${OS}-${ARCH}" \
         --dir "$DOWNLOAD_DIR" >/dev/null 2>&1; then

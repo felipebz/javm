@@ -40,8 +40,27 @@ function Download-Nightly {
         exit 1
     }
 
+    $run = $null
+    $runsJson = gh api "repos/$repo/actions/workflows/build.yml/runs?branch=main&status=success&per_page=30"
+    if ($LASTEXITCODE -eq 0) {
+        $run = ($runsJson | Out-String | ConvertFrom-Json).workflow_runs |
+            Where-Object {
+                $_.head_branch -eq "main" -and
+                $_.head_repository.full_name -eq $repo -and
+                $_.event -in @("push", "schedule", "workflow_dispatch") -and
+                $_.conclusion -eq "success"
+            } |
+            Select-Object -First 1
+    }
+    if (-not $run) {
+        Write-Error "No successful Build run on main found for nightly install."
+        exit 1
+    }
+    $runId = $run.id
+    Write-Host "Using Build run $runId from main."
+
     Write-Host "Downloading nightly artifact..."
-    gh run download --repo $repo --name "javm-$os-$arch" --dir $tempDownloadDir | Out-Null
+    gh run download $runId --repo $repo --name "javm-$os-$arch" --dir $tempDownloadDir | Out-Null
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Failed to download nightly artifact javm-$os-$arch"
         exit 1
