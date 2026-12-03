@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-26.04, windows-2025, macos-15 ]
+        os: [ ubuntu-26.04, windows-2025, macos-26 ]
 
     steps:
       - name: Checkout
