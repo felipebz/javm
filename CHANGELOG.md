@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2](https://github.com/felipebz/javm/compare/v1.0.1...v1.0.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/ulikunitz/xz to v0.5.18 ([#120](https://github.com/felipebz/javm/issues/120)) ([36217f3](https://github.com/felipebz/javm/commit/36217f301733ab02f7debde2f6577951c0dd804a))
+* **install:** download nightly artifacts from main build ([b22c63b](https://github.com/felipebz/javm/commit/b22c63bf98a0b280ee68ac395ca59b24bf8ecb1d))
+
 ## [1.0.1](https://github.com/felipebz/javm/compare/v1.0.0...v1.0.1) (2026-11-25)
 
 
