@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.2](https://github.com/felipebz/javm/compare/v1.0.1...v1.0.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/ulikunitz/xz to v0.5.18 ([#120](https://github.com/felipebz/javm/issues/120)) ([36217f3](https://github.com/felipebz/javm/commit/36217f301733ab02f7debde2f6577951c0dd804a))
+* **deps:** update module golang.org/x/sys to v0.51.0 ([e9c79e7](https://github.com/felipebz/javm/commit/e9c79e7ea5e4f45a0b8f1f73f28c2c876165ed6d))
+* **deps:** update module golang.org/x/sys to v0.51.0 ([30f5bc5](https://github.com/felipebz/javm/commit/30f5bc506b1d3df8daae7f6e957158ea1eb3dbc5))
+* **install:** download nightly artifacts from main build ([b22c63b](https://github.com/felipebz/javm/commit/b22c63bf98a0b280ee68ac395ca59b24bf8ecb1d))
+
 ## [1.0.1](https://github.com/felipebz/javm/compare/v1.0.0...v1.0.1) (2026-11-25)
 
 
