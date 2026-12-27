@@ -1,0 +1,50 @@
+name: Integration Test (macOS)
+
+on:
+  workflow_run:
+    workflows: [ "Build" ]
+    types: [ completed ]
+    branches: [ main ]
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  macos:
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository) }}
+    runs-on: macos-26
+    # Limits execution time only; time waiting in the runner queue is not counted.
+    timeout-minutes: 30
+    concurrency:
+      group: integration-tests-javm-${{ github.ref }}-macos
+      cancel-in-progress: true
+    env:
+      JAVA_VERSION: "25"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 1 }
+
+      - name: Install javm (once)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JAVM_VERIFY_ATTESTATION: "1"
+        run: |
+          set -euo pipefail
+          ./install.sh nightly
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          javm --version
+          javm install "$JAVA_VERSION" --debug
+
+      - name: Test zsh
+        shell: 'zsh {0}'
+        run: |
+          set -euo pipefail
+          eval "$(javm init zsh)"
+          . .github/scripts/integration_test.sh

@@ -1,0 +1,38 @@
+name: Retry macOS runs without a runner
+
+on:
+  workflow_run:
+    workflows: [ "Test (macOS)", "Integration Test (macOS)" ]
+    types: [ completed ]
+
+permissions: {}
+
+jobs:
+  retry:
+    # Only the first attempt is retried; the re-run is attempt 2 and is ignored here.
+    if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1 && github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: write
+    steps:
+      - name: Re-run jobs that never got a runner
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          # A job that never got a runner is cancelled with no runner name and no steps.
+          decision="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/1/jobs?per_page=100" --jq '
+            [.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")]
+            | if length == 0 then "no failed jobs"
+              elif all(.[]; .conclusion == "cancelled" and (.runner_name // "") == "" and (.steps | length) == 0) then "rerun"
+              else "a job failed for another reason"
+              end')"
+
+          if [[ "$decision" == "rerun" ]]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun-failed-jobs"
+            echo "Re-ran run $RUN_ID: its failed jobs never got a runner."
+          else
+            echo "Run $RUN_ID not re-run: $decision."
+          fi
